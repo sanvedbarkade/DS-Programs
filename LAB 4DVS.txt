@@ -1,0 +1,212 @@
+#4
+# Import Libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Create Dataset
+df = pd.DataFrame({
+    'Region': ['North', 'South', 'East', 'West'],
+    'Sales_2025': [500, 650, 450, 550],
+    'Sales_2026': [650, 750, 600, 700],
+    'Profit_Margin_2025': [12, 15, 10, 14],
+    'Profit_Margin_2026': [18, 20, 15, 19]
+})
+
+# Calculate Growth
+df['Growth'] = ((df['Sales_2026'] - df['Sales_2025'])
+                / df['Sales_2025']) * 100
+
+print("Regional Financial Data:")
+print(df)
+
+
+# 1. Professional Bar Chart with Titles and Labels
+plt.figure(figsize=(9, 5))
+
+bars = plt.bar(df['Region'], df['Sales_2026'])
+
+plt.title('2026 Sales Increased Across All Regions',
+          fontsize=15, fontweight='bold')
+plt.suptitle('Regional Sales Performance | 2025 vs 2026',
+             fontsize=10)
+
+plt.xlabel('Region')
+plt.ylabel('Sales')
+
+for bar in bars:
+    plt.text(bar.get_x() + bar.get_width()/2,
+             bar.get_height(),
+             f'{bar.get_height()}',
+             ha='center', va='bottom')
+
+sns.despine()
+plt.figtext(0.5, -0.02,
+            'Figure 1: Regional sales performance in 2026.',
+            ha='center', fontsize=9)
+
+plt.tight_layout()
+plt.show()
+
+
+# 2. Grouped Bar Chart - Sales Comparison
+plt.figure(figsize=(9, 5))
+
+x = range(len(df))
+width = 0.35
+
+bars1 = plt.bar([i-width/2 for i in x],
+                df['Sales_2025'], width, label='2025')
+
+bars2 = plt.bar([i+width/2 for i in x],
+                df['Sales_2026'], width, label='2026')
+
+plt.title('Sales Performance Improved from 2025 to 2026',
+          fontsize=14, fontweight='bold')
+plt.suptitle('Comparison of Regional Sales')
+
+plt.xticks(x, df['Region'])
+plt.ylabel('Sales')
+plt.legend(frameon=False)
+
+for bars in [bars1, bars2]:
+    for bar in bars:
+        plt.text(bar.get_x() + bar.get_width()/2,
+                 bar.get_height(),
+                 f'{bar.get_height()}',
+                 ha='center', va='bottom', fontsize=8)
+
+plt.figtext(0.5, -0.02,
+            'Figure 2: Comparison of sales across four regions.',
+            ha='center')
+
+sns.despine()
+plt.tight_layout()
+plt.show()
+
+
+# 3. Year-over-Year Growth Chart
+plt.figure(figsize=(8, 5))
+
+colors = ['green' if x >= 0 else 'red' for x in df['Growth']]
+
+bars = plt.barh(df['Region'], df['Growth'], color=colors)
+
+plt.title('All Regions Achieved Positive Sales Growth',
+          fontsize=14, fontweight='bold')
+plt.xlabel('Growth (%)')
+
+for bar in bars:
+    plt.text(bar.get_width() + 0.5,
+             bar.get_y() + bar.get_height()/2,
+             f'{bar.get_width():.1f}%',
+             va='center')
+
+plt.figtext(0.5, -0.02,
+            'Figure 3: Year-over-year sales growth by region.',
+            ha='center')
+
+sns.despine()
+plt.tight_layout()
+plt.show()
+
+
+# 4. Profit Margin Comparison
+plt.figure(figsize=(9, 5))
+
+plt.plot(df['Region'], df['Profit_Margin_2025'],
+         marker='o', label='2025')
+
+plt.plot(df['Region'], df['Profit_Margin_2026'],
+         marker='o', label='2026')
+
+plt.title('Profit Margins Improved in Every Region',
+          fontsize=14, fontweight='bold')
+plt.ylabel('Profit Margin (%)')
+plt.xlabel('Region')
+plt.legend(frameon=False)
+
+for i, value in enumerate(df['Profit_Margin_2026']):
+    plt.annotate(f'{value}%',
+                 (i, value),
+                 xytext=(0, 10),
+                 textcoords='offset points',
+                 ha='center')
+
+plt.figtext(0.5, -0.02,
+            'Figure 4: Profit margin comparison between 2025 and 2026.',
+            ha='center')
+
+sns.despine()
+plt.tight_layout()
+plt.show()
+
+
+# 5. Highlight Highest Sales with Annotation
+plt.figure(figsize=(8, 5))
+
+colors = ['orange' if x == df['Sales_2026'].max()
+          else 'skyblue' for x in df['Sales_2026']]
+
+plt.bar(df['Region'], df['Sales_2026'], color=colors)
+
+plt.title('South Region Recorded the Highest Sales',
+          fontsize=14, fontweight='bold')
+plt.ylabel('Sales')
+
+i = df['Sales_2026'].idxmax()
+
+plt.annotate('Highest Sales',
+             xy=(i, df.loc[i, 'Sales_2026']),
+             xytext=(i-0.5, df['Sales_2026'].max()+50),
+             arrowprops=dict(arrowstyle='->'))
+
+sns.despine()
+plt.figtext(0.5, -0.02,
+            'Figure 5: Highlighting the highest-performing region.',
+            ha='center')
+
+plt.tight_layout()
+plt.show()
+
+
+# 6. Professional Financial Table
+table = df.round(2)
+
+fig, ax = plt.subplots(figsize=(11, 3))
+ax.axis('off')
+
+t = ax.table(cellText=table.values,
+             colLabels=table.columns,
+             cellLoc='center',
+             loc='center')
+
+t.auto_set_font_size(False)
+t.set_fontsize(9)
+t.scale(1.2, 1.8)
+
+plt.title('Regional Financial Performance Report',
+          fontsize=14, fontweight='bold', pad=20)
+
+plt.figtext(0.5, 0.02,
+            'Table 1: Regional sales, growth and profit margins. '
+            'Source: Illustrative dataset.',
+            ha='center', fontsize=9)
+
+plt.show()
+
+
+# 7. Summary and Source Attribution
+print("\nREGIONAL FINANCIAL SUMMARY")
+print(df.to_string(index=False))
+
+print("\nHighest Sales Region:",
+      df.loc[df['Sales_2026'].idxmax(), 'Region'])
+
+print("Highest Growth Region:",
+      df.loc[df['Growth'].idxmax(), 'Region'])
+
+print("Average Sales Growth:",
+      round(df['Growth'].mean(), 2), "%")
+
+print("\nSource: Illustrative regional financial dataset.")

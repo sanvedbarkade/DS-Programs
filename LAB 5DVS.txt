@@ -1,0 +1,67 @@
+#5 Import Libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+import os
+
+# Create Dataset
+df = pd.DataFrame({
+    'Category': ['A', 'B', 'C', 'D', 'E'],
+    'Sales': [500, 700, 450, 800, 600]
+})
+
+print(df)
+
+# Create Bar Chart
+plt.figure(figsize=(8, 5))
+
+bars = plt.bar(df['Category'], df['Sales'],
+               color='skyblue', edgecolor='black')
+
+plt.title('Sales Distribution Across Categories',
+          fontsize=14, fontweight='bold')
+plt.xlabel('Categories')
+plt.ylabel('Sales')
+
+# Add Data Labels
+for bar in bars:
+    plt.text(bar.get_x() + bar.get_width()/2,
+             bar.get_height(),
+             str(bar.get_height()),
+             ha='center', va='bottom')
+
+plt.tight_layout()
+
+# Export in Different File Formats
+plt.savefig('sales_chart.png', dpi=300, bbox_inches='tight')
+plt.savefig('sales_chart.jpg', dpi=300, bbox_inches='tight')
+plt.savefig('sales_chart.pdf', bbox_inches='tight')
+plt.savefig('sales_chart.svg', bbox_inches='tight')
+
+plt.show()
+
+
+# Verify File Creation
+files = ['sales_chart.png', 'sales_chart.jpg',
+         'sales_chart.pdf', 'sales_chart.svg']
+
+print("\nFILE VERIFICATION")
+
+for file in files:
+    print(file, "Exists:", os.path.exists(file))
+
+
+# Calculate File Size in KB
+print("\nFILE SIZE COMPARISON")
+
+for file in files:
+    if os.path.exists(file):
+        size = os.path.getsize(file) / 1024
+        print(file, ":", round(size, 2), "KB")
+
+
+# Display File Formats
+print("\nExport Formats:")
+print("PNG - Raster Format")
+print("JPG - Raster Format")
+print("PDF - Vector Format")
+print("SVG - Vector Format")

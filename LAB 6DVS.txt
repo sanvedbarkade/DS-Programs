@@ -1,0 +1,218 @@
+# 6Import Libraries
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# 1. Create 360-Row E-commerce Dataset
+np.random.seed(42)
+
+df = pd.DataFrame({
+    'sales': np.random.randint(500, 5000, 360),
+    'discount_pct': np.random.randint(0, 31, 360),
+    'delivery_days': np.random.randint(1, 11, 360),
+    'profit': np.random.randint(50, 1500, 360),
+    'returned': np.random.choice([0, 1], 360, p=[0.8, 0.2]),
+    'region': np.random.choice(['North', 'South', 'East', 'West'], 360),
+    'category': np.random.choice(['Electronics', 'Clothing', 'Furniture',
+                                  'Grocery', 'Sports'], 360),
+    'channel': np.random.choice(['Online', 'Offline'], 360),
+    'month': np.random.choice(['Jan', 'Feb', 'Mar', 'Apr', 'May',
+                               'Jun', 'Jul', 'Aug', 'Sep',
+                               'Oct', 'Nov', 'Dec'], 360)
+})
+
+print(df.head())
+print("\nDataset Shape:", df.shape)
+
+
+# 2. DATA CLEANING
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+df = df.drop_duplicates()
+df = df.dropna()
+
+print("\nCleaned Dataset Shape:", df.shape)
+
+
+# 3. EXPLORATORY DATA ANALYSIS (EDA)
+
+# Summary Statistics
+print("\nSummary Statistics:")
+print(df.describe())
+
+# Sales Distribution
+plt.figure(figsize=(7, 4))
+sns.histplot(df['sales'], kde=True)
+plt.title('Sales Distribution')
+plt.show()
+
+# Profit Distribution
+plt.figure(figsize=(7, 4))
+sns.histplot(df['profit'], kde=True)
+plt.title('Profit Distribution')
+plt.show()
+
+# Sales by Category
+plt.figure(figsize=(8, 4))
+sns.barplot(data=df, x='category', y='sales')
+plt.title('Sales by Category')
+plt.xticks(rotation=30)
+plt.show()
+
+# Returns by Region
+plt.figure(figsize=(7, 4))
+sns.barplot(data=df, x='region', y='returned')
+plt.title('Return Rate by Region')
+plt.show()
+
+# Correlation Heatmap
+plt.figure(figsize=(8, 5))
+sns.heatmap(df.select_dtypes(include='number').corr(),
+            annot=True, cmap='coolwarm')
+plt.title('Correlation Heatmap')
+plt.show()
+
+
+# 4. SCREEN VARIABLES AND CANDIDATE PATTERNS
+
+print("\nCandidate Pattern Analysis:")
+
+print("\nAverage Sales by Category:")
+print(df.groupby('category')['sales'].mean())
+
+print("\nAverage Profit by Region:")
+print(df.groupby('region')['profit'].mean())
+
+print("\nAverage Delivery Days by Channel:")
+print(df.groupby('channel')['delivery_days'].mean())
+
+print("\nReturn Rate by Category:")
+print(df.groupby('category')['returned'].mean() * 100)
+
+
+# 5. CREATE DELIVERY GROUPS
+df['delivery_group'] = np.where(
+    df['delivery_days'] >= 5,
+    'Extended Delivery (5+ Days)',
+    'Normal Delivery (0-4 Days)'
+)
+
+print("\nDelivery Groups:")
+print(df['delivery_group'].value_counts())
+
+
+# 6. CALCULATE RETURN RATE
+return_analysis = df.groupby(
+    ['category', 'delivery_group']
+).agg(
+    total_orders=('returned', 'count'),
+    total_returns=('returned', 'sum'),
+    return_rate=('returned', 'mean')
+).reset_index()
+
+return_analysis['return_rate'] *= 100
+
+print("\nReturn Analysis:")
+print(return_analysis.round(2))
+
+
+# 7. COMPARE RETURN RATES
+comparison = df.groupby('delivery_group').agg(
+    total_orders=('returned', 'count'),
+    total_returns=('returned', 'sum'),
+    return_rate=('returned', 'mean')
+).reset_index()
+
+comparison['return_rate'] *= 100
+
+print("\nDelivery Time vs Return Rate:")
+print(comparison.round(2))
+
+
+# 8. EXPLANATORY CHART
+plt.figure(figsize=(9, 5))
+
+sns.barplot(
+    data=comparison,
+    x='delivery_group',
+    y='return_rate',
+    hue='delivery_group',
+    legend=False,
+    palette='Set2'
+)
+
+plt.title('How Delivery Time Affects Product Return Rates',
+          fontsize=14, fontweight='bold')
+
+plt.xlabel('Delivery Duration')
+plt.ylabel('Return Rate (%)')
+
+for i, value in enumerate(comparison['return_rate']):
+    plt.text(i, value + 0.5, f'{value:.1f}%',
+             ha='center')
+
+plt.tight_layout()
+plt.show()
+
+
+# 9. CATEGORY-WISE EXPLANATORY CHART
+plt.figure(figsize=(10, 5))
+
+sns.barplot(
+    data=return_analysis,
+    x='category',
+    y='return_rate',
+    hue='delivery_group'
+)
+
+plt.title('Category-Wise Return Rate by Delivery Duration',
+          fontsize=14, fontweight='bold')
+
+plt.xlabel('Product Category')
+plt.ylabel('Return Rate (%)')
+plt.xticks(rotation=30)
+plt.legend(title='Delivery Group')
+plt.tight_layout()
+plt.show()
+
+
+# 10. SUPPORTING EVIDENCE TABLE
+evidence = return_analysis.pivot(
+    index='category',
+    columns='delivery_group',
+    values='return_rate'
+)
+
+print("\nSUPPORTING EVIDENCE TABLE:")
+print(evidence.round(2))
+
+
+# 11. CALCULATE RETURN RATE DIFFERENCE
+overall = comparison.set_index('delivery_group')['return_rate']
+
+normal = overall['Normal Delivery (0-4 Days)']
+extended = overall['Extended Delivery (5+ Days)']
+
+print("\nFINAL FINDINGS:")
+print("Normal Delivery Return Rate:", round(normal, 2), "%")
+print("Extended Delivery Return Rate:", round(extended, 2), "%")
+print("Difference:", round(extended - normal, 2), "percentage points")
+
+
+# 12. PRESENTATION CHECKLIST
+checklist = {
+    'Clear Insight Title': True,
+    'Delivery Groups Compared': True,
+    'Return Rate Displayed': True,
+    'Category-Wise Comparison': True,
+    'Supporting Evidence Table': True,
+    'Source Mentioned': True
+}
+
+print("\nPRESENTATION CHECKLIST:")
+for item, status in checklist.items():
+    print(item, ":", "Completed" if status else "Pending")
+
+print("\nSource: E-commerce dataset (synthetically generated).")

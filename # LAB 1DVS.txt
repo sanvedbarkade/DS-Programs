@@ -1,0 +1,164 @@
+# LAB 1: VISUALISING MULTIPLE DISTRIBUTIONS
+
+# Import Libraries
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Load Restaurant Tips Dataset
+df = sns.load_dataset('tips')
+
+# Display Dataset
+print(df.head())
+print("\nDataset Information:")
+print(df.info())
+
+# 1. HISTOGRAM - Total Bill and Tip Distribution
+plt.figure(figsize=(10, 5))
+
+plt.subplot(1, 2, 1)
+sns.histplot(data=df, x='total_bill', bins=20, kde=True)
+plt.title('Total Bill Distribution')
+
+plt.subplot(1, 2, 2)
+sns.histplot(data=df, x='tip', bins=20, kde=True)
+plt.title('Tip Distribution')
+
+plt.tight_layout()
+plt.show()
+
+
+# 2. BOX PLOT - Compare Across Days
+plt.figure(figsize=(10, 5))
+sns.boxplot(data=df, x='day', y='total_bill', hue='time')
+plt.title('Total Bill Across Days and Meal Times')
+plt.show()
+
+plt.figure(figsize=(10, 5))
+sns.boxplot(data=df, x='day', y='tip', hue='time')
+plt.title('Tip Across Days and Meal Times')
+plt.show()
+
+
+# 3. VIOLIN PLOT - Distribution Across Days
+plt.figure(figsize=(10, 5))
+sns.violinplot(data=df, x='day', y='total_bill', hue='time')
+plt.title('Total Bill Violin Plot')
+plt.show()
+
+plt.figure(figsize=(10, 5))
+sns.violinplot(data=df, x='day', y='tip', hue='time')
+plt.title('Tip Violin Plot')
+plt.show()
+
+
+# 4. STRIP PLOT - Individual Data Points
+plt.figure(figsize=(10, 5))
+sns.stripplot(data=df, x='day', y='total_bill',
+              hue='time', jitter=True)
+plt.title('Total Bill Strip Plot')
+plt.show()
+
+plt.figure(figsize=(10, 5))
+sns.stripplot(data=df, x='day', y='tip',
+              hue='time', jitter=True)
+plt.title('Tip Strip Plot')
+plt.show()
+
+
+# 5. SWARM PLOT - Distribution of Individual Points
+plt.figure(figsize=(10, 5))
+sns.swarmplot(data=df, x='day', y='total_bill',
+              hue='time', size=3)
+plt.title('Total Bill Swarm Plot')
+plt.show()
+
+plt.figure(figsize=(10, 5))
+sns.swarmplot(data=df, x='day', y='tip',
+              hue='time', size=3)
+plt.title('Tip Swarm Plot')
+plt.show()
+
+
+# 6. KDE PLOT - Kernel Density Estimation
+plt.figure(figsize=(10, 5))
+sns.kdeplot(data=df, x='total_bill',
+            hue='time', fill=True)
+plt.title('Total Bill KDE by Meal Time')
+plt.show()
+
+plt.figure(figsize=(10, 5))
+sns.kdeplot(data=df, x='tip',
+            hue='time', fill=True)
+plt.title('Tip KDE by Meal Time')
+plt.show()
+
+
+# 7. FACETED SMALL MULTIPLES
+g = sns.FacetGrid(df, col='time', row='day',
+                  height=2.5, aspect=1.2)
+g.map_dataframe(sns.histplot, x='total_bill',
+                bins=15, kde=True)
+g.fig.suptitle('Total Bill Distribution by Day and Time')
+g.fig.subplots_adjust(top=0.92)
+plt.show()
+
+g = sns.FacetGrid(df, col='time', row='day',
+                  height=2.5, aspect=1.2)
+g.map_dataframe(sns.histplot, x='tip',
+                bins=10, kde=True)
+g.fig.suptitle('Tip Distribution by Day and Time')
+g.fig.subplots_adjust(top=0.92)
+plt.show()
+
+
+# 8. CENTRAL TENDENCY - Mean and Median
+print("\nMEAN:")
+print(df.groupby(['day', 'time'])[['total_bill', 'tip']].mean())
+
+print("\nMEDIAN:")
+print(df.groupby(['day', 'time'])[['total_bill', 'tip']].median())
+
+
+# 9. DISPERSION - Standard Deviation and Variance
+print("\nSTANDARD DEVIATION:")
+print(df[['total_bill', 'tip']].std())
+
+print("\nVARIANCE:")
+print(df[['total_bill', 'tip']].var())
+
+print("\nQUARTILES:")
+print(df[['total_bill', 'tip']].quantile([0.25, 0.50, 0.75]))
+
+
+# 10. SKEWNESS
+print("\nSKEWNESS:")
+print(df[['total_bill', 'tip']].skew())
+
+
+# 11. EXTREME OUTLIERS USING IQR
+for col in ['total_bill', 'tip']:
+
+    Q1 = df[col].quantile(0.25)
+    Q3 = df[col].quantile(0.75)
+    IQR = Q3 - Q1
+
+    lower = Q1 - 1.5 * IQR
+    upper = Q3 + 1.5 * IQR
+
+    outliers = df[(df[col] < lower) | (df[col] > upper)]
+
+    print(f"\nOutliers in {col}:")
+    print(outliers[['total_bill', 'tip', 'day', 'time']])
+
+
+# 12. SUMMARY STATISTICS
+print("\nSUMMARY STATISTICS:")
+print(df.groupby(['day', 'time'])[['total_bill', 'tip']].describe())
+
+
+# 13. OUTLIER VISUALIZATION
+plt.figure(figsize=(10, 5))
+sns.boxplot(data=df[['total_bill', 'tip']])
+plt.title('Outlier Detection in Bill and Tip')
+plt.show()

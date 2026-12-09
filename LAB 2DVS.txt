@@ -1,0 +1,177 @@
+#2
+# LAB 2: VERTICAL AND HORIZONTAL DISTRIBUTION VISUALISATIONS
+
+# Import Libraries
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Load Dataset
+df = sns.load_dataset('tips')
+
+# Display Dataset
+print(df.head())
+
+
+# 1. VERTICAL DISTRIBUTION PLOT
+plt.figure(figsize=(8, 5))
+sns.boxplot(data=df, x='day', y='total_bill')
+plt.title('Vertical Distribution of Restaurant Bills')
+plt.xlabel('Day')
+plt.ylabel('Total Bill')
+plt.show()
+
+
+# 2. HORIZONTAL DISTRIBUTION PLOT
+plt.figure(figsize=(8, 5))
+sns.boxplot(data=df, y='day', x='total_bill')
+plt.title('Horizontal Distribution of Restaurant Bills')
+plt.xlabel('Total Bill')
+plt.ylabel('Day')
+plt.show()
+
+
+# 3. CATEGORY RANKING BY MEAN
+ranking = df.groupby('day')['total_bill'].mean().sort_values(ascending=False)
+
+print("\nCategory Ranking:")
+print(ranking)
+
+plt.figure(figsize=(8, 5))
+sns.barplot(x=ranking.values, y=ranking.index)
+plt.title('Days Ranked by Average Bill')
+plt.xlabel('Average Total Bill')
+plt.ylabel('Day')
+plt.show()
+
+
+# 4. VERTICAL BAR PLOT
+plt.figure(figsize=(8, 5))
+sns.barplot(data=df, x='day', y='tip', errorbar=None)
+plt.title('Average Tip by Day')
+plt.show()
+
+
+# 5. HORIZONTAL BAR PLOT
+plt.figure(figsize=(8, 5))
+sns.barplot(data=df, y='day', x='tip', errorbar=None)
+plt.title('Average Tip by Day - Horizontal')
+plt.show()
+
+
+# 6. STRIP PLOT WITH JITTER
+plt.figure(figsize=(8, 5))
+sns.stripplot(data=df, x='day', y='total_bill',
+              jitter=0.3, alpha=0.5)
+plt.title('Strip Plot with Jitter')
+plt.show()
+
+
+# 7. SCATTER PLOT WITH ALPHA TRANSPARENCY
+plt.figure(figsize=(8, 5))
+plt.scatter(df['total_bill'], df['tip'], alpha=0.4)
+plt.title('Bill vs Tip with Transparency')
+plt.xlabel('Total Bill')
+plt.ylabel('Tip')
+plt.show()
+
+
+# 8. OVERLAID DENSITY CURVES
+plt.figure(figsize=(8, 5))
+sns.kdeplot(data=df, x='total_bill',
+            hue='day', fill=True, alpha=0.2)
+plt.title('Overlaid Density Curves by Day')
+plt.show()
+
+
+# 9. SMALL MULTIPLES
+g = sns.FacetGrid(df, col='day', col_wrap=2, height=3)
+g.map_dataframe(sns.kdeplot, x='total_bill', fill=True)
+g.fig.suptitle('Bill Distribution Across Days')
+g.fig.subplots_adjust(top=0.88)
+plt.show()
+
+
+# 10. SAMPLE SIZE ANNOTATION (n)
+plt.figure(figsize=(8, 5))
+
+ax = sns.boxplot(data=df, x='day', y='total_bill')
+
+counts = df.groupby('day')['total_bill'].count()
+
+for i, day in enumerate(counts.index):
+    ax.text(i, df['total_bill'].max() + 2,
+            f'n={counts[day]}', ha='center')
+
+plt.title('Total Bill with Sample Sizes')
+plt.show()
+
+
+# 11. SAMPLE SIZE IN BAR PLOT
+plt.figure(figsize=(8, 5))
+
+ax = sns.barplot(data=df, x='day', y='tip', errorbar=None)
+
+means = df.groupby('day')['tip'].mean()
+counts = df.groupby('day')['tip'].count()
+
+for i, day in enumerate(means.index):
+    ax.text(i, means[day] + 0.1,
+            f'n={counts[day]}', ha='center')
+
+plt.title('Average Tip with Sample Sizes')
+plt.show()
+
+
+# 12. DEPARTMENTAL / SERVICE PERFORMANCE SCORES
+# Create Sample Department Dataset
+
+performance = pd.DataFrame({
+    'Department': ['Sales', 'HR', 'IT', 'Finance', 'Marketing',
+                   'Sales', 'HR', 'IT', 'Finance', 'Marketing'],
+    'Score': [85, 78, 92, 88, 80, 90, 82, 95, 84, 86]
+})
+
+# Vertical Performance Plot
+plt.figure(figsize=(8, 5))
+sns.boxplot(data=performance, x='Department', y='Score')
+plt.title('Department Performance - Vertical')
+plt.show()
+
+# Horizontal Performance Plot
+plt.figure(figsize=(8, 5))
+sns.boxplot(data=performance, y='Department', x='Score')
+plt.title('Department Performance - Horizontal')
+plt.show()
+
+
+# 13. RANK DEPARTMENTS BY AVERAGE SCORE
+dept_ranking = performance.groupby('Department')['Score'].mean().sort_values(ascending=False)
+
+print("\nDepartment Ranking:")
+print(dept_ranking)
+
+plt.figure(figsize=(8, 5))
+sns.barplot(x=dept_ranking.values, y=dept_ranking.index)
+plt.title('Department Ranking by Average Score')
+plt.xlabel('Average Score')
+plt.ylabel('Department')
+plt.show()
+
+
+# 14. DEPARTMENT SAMPLE SIZE
+print("\nDepartment Sample Sizes:")
+print(performance.groupby('Department')['Score'].count())
+
+
+# 15. SUMMARY STATISTICS
+print("\nRestaurant Summary:")
+print(df.groupby('day')[['total_bill', 'tip']].agg(
+    ['mean', 'median', 'std', 'count']
+))
+
+print("\nDepartment Summary:")
+print(performance.groupby('Department')['Score'].agg(
+    ['mean', 'median', 'std', 'count']
+))
